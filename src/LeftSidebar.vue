@@ -15,7 +15,7 @@
         <span
             class="c-sidebar-left-toggle"
             :class="!isOpen && 'close-sidebar-left'"
-            @click="toggleLeftSide"
+            @click.stop="toggleLeftSide"
             :title="isOpen ? $jx3boxT('jx3boxUi.leftSidebar.collapse', '收起侧边栏') : $jx3boxT('jx3boxUi.leftSidebar.expand', '打开侧边栏')"
         >
             <el-icon>
@@ -170,7 +170,11 @@ export default {
         if (window.innerWidth < 1200) {
             this.isOpen = false;
 
-            this.__docClickHandler = () => {
+            this.__docClickHandler = (event) => {
+                // 只在点击侧边栏外部时收起，避免展开按钮的冒泡点击立即将其关闭。
+                if (this.$el.contains(event.target)) {
+                    return;
+                }
                 Bus.emit("toggleLeftSide", false);
             };
             document.addEventListener("click", this.__docClickHandler);
