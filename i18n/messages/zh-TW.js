@@ -101,7 +101,7 @@ export default {
             quest: "任務百科",
             knowledge: "通識百科",
             pvx: "休閒",
-            face: "妝造數據",
+            exterior: "線上衣櫃",
             adventure: "珍奇大全",
             gonggao: "活動告示",
             price: "價格走勢",

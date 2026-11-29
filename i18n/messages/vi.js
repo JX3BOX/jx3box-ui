@@ -101,7 +101,7 @@ export default {
             quest: "Wiki Nhiệm Vụ",
             knowledge: "Wiki Kiến Thức Chung",
             pvx: "Giải trí",
-            face: "Dữ Liệu Trang Điểm",
+            exterior: "Tủ Đồ Trực Tuyến",
             adventure: "Cẩm Nang Kỳ Ngộ",
             gonggao: "Thông Báo Sự Kiện",
             price: "Xu Hướng Giá",

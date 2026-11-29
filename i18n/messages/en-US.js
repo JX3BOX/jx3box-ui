@@ -101,7 +101,7 @@ export default {
             quest: "Quest Wiki",
             knowledge: "General Wiki",
             pvx: "Casual",
-            face: "Appearance Data",
+            exterior: "Online Wardrobe",
             adventure: "Adventure Compendium",
             gonggao: "Event Notices",
             price: "Price Trends",

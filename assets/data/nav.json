@@ -81,7 +81,7 @@
     },
     {
         "key": "dps",
-        "link": "/bps/dps",
+        "link": "/dps",
         "label": "伤害计算",
         "client": "all",
         "status": true,
@@ -272,9 +272,9 @@
         "parentKey": ""
     },
     {
-        "key": "face",
-        "link": "/face/",
-        "label": "妆造数据",
+        "key": "exterior",
+        "link": "/exterior/studio",
+        "label": "在线衣柜",
         "client": "all",
         "status": true,
         "parentKey": "pvx"
