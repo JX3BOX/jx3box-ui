@@ -21,7 +21,9 @@
                                             class="u-menu-item"
                                         >
                                             <a :href="subitem.link" :target="isSelf(subitem.link)"
-                                                >{{ $jx3boxT(`jx3boxUi.commonHeader.nav.${subitem.key}`, subitem.label) }}
+                                                >{{
+                                                    $jx3boxT(`jx3boxUi.commonHeader.nav.${subitem.key}`, subitem.label)
+                                                }}
                                                 <span v-if="subitem.desc">{{ subitem.desc }}</span></a
                                             >
                                         </el-dropdown-item>
@@ -102,9 +104,10 @@ const default_nav = [
 const activeNav = {
     index: ["index"],
     macro: ["macro", "pz"],
-    tool: ["app", "jx3dat", "dbm", "tool"],
-    bps: ["bps", "jcl", "battle"],
-    fb: ["fb", "baizhan", "team", "jdt", "rank"],
+    bps: ["bps"],
+    pvp: ["pvp"],
+    fb: ["fb", "team", "jdt", "rank"],
+    tool: ["app", "jx3dat", "dbm", "tool", "combat", "jcl", "battle"],
     cj: ["wiki", "item", "knowledge", "quest", "cj"],
     pvx: [
         "face",
@@ -119,9 +122,10 @@ const activeNav = {
         "book",
         "exam",
         "body",
+        "exterior",
+        "keju",
     ],
     community: ["bbs", "topic", "emotion", "joke", "namespace", "collection", "community"],
-    pvp: ["pvp"],
 };
 
 import { getMenu } from "../../service/header";
