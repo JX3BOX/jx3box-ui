@@ -104,10 +104,10 @@ const default_nav = [
 const activeNav = {
     index: ["index"],
     macro: ["macro", "pz"],
-    bps: ["bps"],
+    bps: ["bps", "superstar", "combat", "jcl", "battle", "dps"],
     pvp: ["pvp"],
     fb: ["fb", "team", "jdt", "rank"],
-    tool: ["app", "jx3dat", "dbm", "tool", "combat", "jcl", "battle"],
+    tool: ["dbm", "tool", "app", "jx3dat"],
     cj: ["wiki", "item", "knowledge", "quest", "cj"],
     pvx: [
         "face",
