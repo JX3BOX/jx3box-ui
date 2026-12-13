@@ -273,16 +273,16 @@
     },
     {
         "key": "exterior",
-        "link": "/exterior/studio",
-        "label": "在线衣柜",
+        "link": "/exterior/",
+        "label": "外观大全",
         "client": "all",
         "status": true,
         "parentKey": "pvx"
     },
     {
-        "key": "adventure",
-        "link": "/adventure",
-        "label": "珍奇大全",
+        "key": "market",
+        "link": "/exterior/market",
+        "label": "黑市交易",
         "client": "all",
         "status": true,
         "parentKey": "pvx"
@@ -337,7 +337,7 @@
     },
     {
         "key": "jx3pve",
-        "link": "https://jx3pve.jx3box.com",
+        "link": "/pvbb/jx3pve",
         "label": "魔盒前身",
         "client": "all",
         "status": true,
