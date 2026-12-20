@@ -32,6 +32,7 @@
                     :comment-id="item.id"
                     :attachments="stringToArray(item.attachments)"
                     :support-video="supportVideo"
+                    :auth-masked="authMasked"
                     :can-delete="power.can_del || power.uid == item.userId"
                     :can-set-top="(power.is_author || power.is_editor) && !item.is_top"
                     :can-cancel-top="(power.is_author || power.is_editor) && item.is_top"
@@ -57,6 +58,7 @@
             :pager="pager"
             :power="power"
             :support-video="supportVideo"
+            :auth-masked="authMasked"
             @addNewReply="addNewReply"
             @deleteReply="deleteReply"
             @goto="gotoReplyListIndex"
@@ -120,6 +122,10 @@ export default {
             default: "",
         },
         supportVideo: {
+            type: Boolean,
+            default: false,
+        },
+        authMasked: {
             type: Boolean,
             default: false,
         },
@@ -215,6 +221,10 @@ export default {
             this.$emit("setWhiteComment", this.item.id, white);
         },
         addNewReply(data, clearSubmittedContent, onSettled) {
+            if (this.authMasked) {
+                onSettled?.();
+                return Promise.resolve();
+            }
             return POST(`${this.baseApi}/comment/${this.item.id}/reply`, null, data)
                 .then(() => {
                     this.$notify({
@@ -229,7 +239,9 @@ export default {
                     }
                     return this.loadReplyList(this.pager.index, undefined, true);
                 })
-                .catch(() => {})
+                .catch((err) => {
+                    console.warn("[CommentWithReply] Failed to submit reply:", err);
+                })
                 .finally(() => {
                     if (typeof onSettled === "function") onSettled();
                 });

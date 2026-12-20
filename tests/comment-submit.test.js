@@ -28,8 +28,17 @@ function createService(status, data) {
         $next: () => client,
         window: { location: { href: "/article" } },
     });
-    vm.runInContext(source + "\nglobalThis.submit = POST; globalThis.get = GET;", context);
-    return { submit: context.submit, get: context.get, notifications };
+    vm.runInContext(
+        source + "\nglobalThis.submit = POST; globalThis.get = GET; globalThis.put = PUT; globalThis.del = DELETE;",
+        context
+    );
+    return {
+        submit: context.submit,
+        get: context.get,
+        put: context.put,
+        del: context.del,
+        notifications,
+    };
 }
 
 for (const endpoint of ["/comment", "/comment/1/reply"]) {
@@ -333,3 +342,197 @@ test("nested reply forwards settlement even when submission fails", () => {
     assert.equal(settled, 1);
     assert.equal(instance.showReplyForReplyFrom, true);
 });
+
+const businessErrorCases = [
+    {
+        name: "numeric 400 with message",
+        body: { code: 400, msg: "请先完成账号认证" },
+        expectedCode: 400,
+        expectedType: "warning",
+        expectedMessage: "请先完成账号认证",
+    },
+    {
+        name: "string 400 with message",
+        body: { code: "400", msg: "账号未认证" },
+        expectedCode: 400,
+        expectedType: "warning",
+        expectedMessage: "账号未认证",
+    },
+    {
+        name: "numeric 406 with message",
+        body: { code: 406, msg: "内容不合法" },
+        expectedCode: 406,
+        expectedType: "warning",
+        expectedMessage: "内容不合法",
+    },
+    {
+        name: "numeric 400 without message",
+        body: { code: 400 },
+        expectedCode: 400,
+        expectedType: "warning",
+        expectedMessage: "提交内容不合法,请重新提交",
+    },
+    {
+        name: "numeric 500 with message",
+        body: { code: 500, msg: "服务异常" },
+        expectedCode: 500,
+        expectedType: "error",
+        expectedMessage: "服务异常",
+    },
+    {
+        name: "negative code without message",
+        body: { code: -1 },
+        expectedCode: -1,
+        expectedType: "error",
+        expectedMessage: "系统错误,请稍后重试!",
+    },
+];
+
+for (const [methodName, callFn] of [
+    ["POST /comment", (svc) => svc.submit("/comment", null, { content: "test" })],
+    ["POST /comment/1/reply", (svc) => svc.submit("/comment/1/reply", null, { content: "test" })],
+    ["PUT", (svc) => svc.put("/comment/1/top/set")],
+    ["DELETE", (svc) => svc.del("/comment/1")],
+    ["GET", (svc) => svc.get("/comment/page/1")],
+]) {
+    for (const tc of businessErrorCases) {
+        test(`${methodName} rejects HTTP 200 business error (${tc.name})`, async () => {
+            const svc = createService(200, tc.body);
+            await assert.rejects(
+                callFn(svc),
+                (err) => err?.isBusinessError === true && err?.code === tc.expectedCode
+            );
+            assert.equal(svc.notifications.length, 1);
+            assert.equal(svc.notifications[0].type, tc.expectedType);
+            assert.equal(svc.notifications[0].title, "系统");
+            assert.equal(svc.notifications[0].message, tc.expectedMessage);
+            assert.equal(typeof svc.notifications[0].message, "string");
+            assert.doesNotMatch(svc.notifications[0].title, /200|OK/);
+        });
+    }
+}
+
+for (const [file, method, refresh] of [
+    ["src/single/Comment.vue", "userSubmitInputForm", "reloadCommentList"],
+    ["src/comment/CommentWithReply.vue", "addNewReply", "loadReplyList"],
+]) {
+    test(`${file}: HTTP 200 code 400 warns once, does not notify success, preserves draft, and settles`, async () => {
+        const svc = createService(200, { code: 400, msg: "请先完成账号认证" });
+        const notifications = [];
+        let cleared = 0;
+        let refreshed = 0;
+        let settled = 0;
+        const methods = loadMethods(file, { POST: svc.submit });
+        const instance = {
+            baseAPI: "/api",
+            baseApi: "/api",
+            item: { id: 1 },
+            pager: { index: 1 },
+            showMask: false,
+            authMasked: false,
+            $notify: (value) => notifications.push(value),
+            $jx3boxT: (key, fallback) => fallback,
+            [refresh]: () => {
+                refreshed++;
+            },
+        };
+        await methods[method].call(
+            instance,
+            { content: "draft" },
+            () => {
+                cleared++;
+            },
+            () => {
+                settled++;
+            }
+        );
+        assert.equal(cleared, 0);
+        assert.equal(refreshed, 0);
+        assert.equal(settled, 1);
+        assert.equal(notifications.length, 0);
+        assert.equal(svc.notifications.length, 1);
+        assert.equal(svc.notifications[0].type, "warning");
+        assert.equal(svc.notifications[0].message, "请先完成账号认证");
+    });
+}
+
+test("nested reply forms include auth mask markup and CSS styles", () => {
+    for (const file of ["src/comment/CommentContent.vue", "src/comment/ReplyForReply.vue"]) {
+        const content = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+        assert.match(content, /class="c-comment-subbox"/);
+        assert.match(content, /<div class="u-mask">/);
+        assert.match(content, /href="\/dashboard\/auth"/);
+        const styleBlock = content.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+        assert.match(styleBlock, /\.c-comment-subbox\s*\{[\s\S]*?\.u-mask\s*\{/);
+    }
+});
+
+test("Comment.vue propagates :auth-masked through nested reply components", () => {
+    const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    const commentVue = read("src/single/Comment.vue");
+    assert.equal((commentVue.match(/:auth-masked="showMask"/g) || []).length, 3);
+    assert.match(read("src/comment/CommentWithReply.vue"), /<CommentContent[\s\S]*?:auth-masked="authMasked"/);
+    assert.match(read("src/comment/CommentWithReply.vue"), /<ReplyList[\s\S]*?:auth-masked="authMasked"/);
+    assert.match(read("src/comment/ReplyList.vue"), /<reply-item[\s\S]*?:auth-masked="authMasked"/);
+    assert.match(read("src/comment/ReplyItem.vue"), /<ReplyForReply[\s\S]*?:auth-masked="authMasked"/);
+});
+
+for (const [file, method] of [
+    ["src/comment/CommentInputForm.vue", "onSubmit"],
+    ["src/comment/CommentInputForm.vue", "onQuickReply"],
+    ["src/comment/CommentContent.vue", "submit"],
+    ["src/comment/ReplyForReply.vue", "submitReply"],
+]) {
+    test(`${file}.${method}: blocks submission when authMasked is true`, () => {
+        const methods = loadMethods(file);
+        let emits = 0;
+        const instance = {
+            ...methods,
+            authMasked: true,
+            disableSubmitBtn: false,
+            $refs: {},
+            $emit: () => {
+                emits++;
+            },
+        };
+        instance[method]("hello");
+        assert.equal(emits, 0);
+        assert.equal(instance.disableSubmitBtn, false);
+    });
+}
+
+for (const [file, method, flag] of [
+    ["src/single/Comment.vue", "userSubmitInputForm", "showMask"],
+    ["src/comment/CommentWithReply.vue", "addNewReply", "authMasked"],
+]) {
+    test(`${file}.${method}: skips POST and settles when ${flag} is true`, async () => {
+        let posts = 0;
+        let settled = 0;
+        let cleared = 0;
+        const methods = loadMethods(file, {
+            POST: () => {
+                posts++;
+                return Promise.resolve({});
+            },
+        });
+        const instance = {
+            baseAPI: "/api",
+            baseApi: "/api",
+            item: { id: 1 },
+            [flag]: true,
+        };
+        await methods[method].call(
+            instance,
+            { content: "draft" },
+            () => {
+                cleared++;
+            },
+            () => {
+                settled++;
+            }
+        );
+        assert.equal(posts, 0);
+        assert.equal(cleared, 0);
+        assert.equal(settled, 1);
+    });
+}

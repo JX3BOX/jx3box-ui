@@ -1,7 +1,7 @@
 <template>
     <el-container class="c-comment" :class="{ 'c-comment-mask': showMask }" v-loading="loading">
         <el-main>
-            <CommentInputForm :support-video="supportVideo" @submit="userSubmitInputForm" />
+            <CommentInputForm :support-video="supportVideo" :auth-masked="showMask" @submit="userSubmitInputForm" />
             <div class="c-comment-panel">
                 <div class="u-order">
                     <span class="u-label">{{ $jx3boxT("jx3boxUi.comment.sortMode", "排序模式：") }}</span>
@@ -45,6 +45,7 @@
                         :category="category"
                         :power="commentPower"
                         :support-video="supportVideo"
+                        :auth-masked="showMask"
                         :skin="commentSkins[item.userId]"
                         @deleteComment="deleteComment"
                         @setTopComment="setTopComment"
@@ -62,6 +63,7 @@
                         @submit="userSubmitInputForm"
                         :isBottom="commentList.length > 5"
                         :support-video="supportVideo"
+                        :auth-masked="showMask"
                         v-if="commentList.length > 5"
                     />
                     <div class="u-pages">
@@ -261,6 +263,10 @@ export default {
             this.reloadCommentList(gotoIndex);
         },
         userSubmitInputForm(data, clearSubmittedContent, onSettled) {
+            if (this.showMask) {
+                onSettled?.();
+                return Promise.resolve();
+            }
             return POST(`${this.baseAPI}/comment`, null, data)
                 .then(() => {
                     this.$notify({
@@ -278,7 +284,9 @@ export default {
                         return this.reloadCommentList(this.pager.index, true);
                     }
                 })
-                .catch(() => {})
+                .catch((err) => {
+                    console.warn("[Comment] Failed to submit comment:", err);
+                })
                 .finally(() => {
                     if (typeof onSettled === "function") onSettled();
                 });
@@ -361,13 +369,15 @@ export default {
 
         getConfig({
             key: "comment_strict",
-        }).then((res) => {
-            if (res.val == 1) {
-                if (User.isLogin()) {
-                    this.showMask = User.getInfo().group < 16;
+        })
+            .then((res) => {
+                if (Number(res?.val) === 1 && User.isLogin()) {
+                    this.showMask = Number(User.getInfo()?.group ?? 0) < 16;
                 }
-            }
-        });
+            })
+            .catch((err) => {
+                console.warn("[Comment] Failed to load comment_strict config:", err);
+            });
     },
 };
 </script>

@@ -80,6 +80,10 @@ export default {
             type: Boolean,
             default: false,
         },
+        authMasked: {
+            type: Boolean,
+            default: false,
+        },
     },
     mounted() {
         if (this.isBottom) this.inputId = "textarea-bottom";
@@ -97,7 +101,7 @@ export default {
     },
     methods: {
         onSubmit() {
-            if (this.disableSubmitBtn) return;
+            if (this.authMasked || this.disableSubmitBtn) return;
             this.disableSubmitBtn = true;
             if (this.$refs.uploader) {
                 this.$refs.uploader.upload();
@@ -106,7 +110,7 @@ export default {
             }
         },
         onQuickReply(item) {
-            if (this.disableSubmitBtn) return;
+            if (this.authMasked || this.disableSubmitBtn) return;
             this.disableSubmitBtn = true;
             this.$emit(
                 "submit",

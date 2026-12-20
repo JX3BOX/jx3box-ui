@@ -1,5 +1,12 @@
 <template>
     <el-form ref="form" class="c-comment-subbox">
+        <div class="u-mask">
+            {{ $jx3boxT("jx3boxUi.commentInputForm.authMaskPrefix", "参与评论，需先进行")
+            }}<a href="/dashboard/auth" target="_blank" class="u-link">{{
+                $jx3boxT("jx3boxUi.commentInputForm.authLink", "账号认证")
+            }}</a
+            >{{ $jx3boxT("jx3boxUi.commentInputForm.authMaskSuffix", "。") }}
+        </div>
         <div class="u-subbox-label">
             {{ $jx3boxT("jx3boxUi.replyForReply.reply", "回复") }}
             <el-link type="primary" target="_blank" :href="userHref"
@@ -71,6 +78,10 @@ export default {
             type: Boolean,
             default: false,
         },
+        authMasked: {
+            type: Boolean,
+            default: false,
+        },
     },
     data: function () {
         return {
@@ -89,7 +100,7 @@ export default {
     },
     methods: {
         submitReply() {
-            if (this.disableSubmitBtn) return;
+            if (this.authMasked || this.disableSubmitBtn) return;
             this.disableSubmitBtn = true;
             if (this.$refs.uploader) {
                 this.$refs.uploader.upload();
@@ -156,6 +167,24 @@ export default {
 .c-comment {
     .u-subbox-label {
         margin-bottom: 10px;
+    }
+}
+.c-comment-subbox {
+    .pr;
+    .u-mask {
+        .pa;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        z-index: 10;
+        display: none;
+        text-align: center;
+        align-content: center;
+    }
+    .u-link {
+        color: @primary;
     }
 }
 </style>

@@ -117,6 +117,13 @@
             </div>
         </div>
         <el-form v-if="showForm" ref="form" :model="newComment" class="c-comment-subbox">
+            <div class="u-mask">
+                {{ $jx3boxT("jx3boxUi.commentInputForm.authMaskPrefix", "参与评论，需先进行")
+                }}<a href="/dashboard/auth" target="_blank" class="u-link">{{
+                    $jx3boxT("jx3boxUi.commentInputForm.authLink", "账号认证")
+                }}</a
+                >{{ $jx3boxT("jx3boxUi.commentInputForm.authMaskSuffix", "。") }}
+            </div>
             <el-form-item>
                 <el-input
                     type="textarea"
@@ -226,6 +233,10 @@ export default {
             default: false,
         },
         supportVideo: {
+            type: Boolean,
+            default: false,
+        },
+        authMasked: {
             type: Boolean,
             default: false,
         },
@@ -367,7 +378,7 @@ export default {
         },
 
         submit() {
-            if (this.disableSubmitBtn) return;
+            if (this.authMasked || this.disableSubmitBtn) return;
             this.disableSubmitBtn = true;
             if (this.$refs.uploader) {
                 this.$refs.uploader.upload();
@@ -561,7 +572,23 @@ export default {
 }
 
 .c-comment-subbox {
+    .pr;
     margin-top: 10px;
+    .u-mask {
+        .pa;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        z-index: 10;
+        display: none;
+        text-align: center;
+        align-content: center;
+    }
+    .u-link {
+        color: @primary;
+    }
     .el-form-item {
         margin-bottom: 0px;
     }

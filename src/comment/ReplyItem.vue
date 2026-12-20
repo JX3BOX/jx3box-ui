@@ -34,6 +34,7 @@
             :user-href="profileLink(reply.userId)"
             :current-id="reply.id"
             :support-video="supportVideo"
+            :auth-masked="authMasked"
             @hideForm="showReplyForReplyFrom = false"
             @doReply="doReply"
         />
@@ -57,6 +58,10 @@ export default {
             required: true,
         },
         supportVideo: {
+            type: Boolean,
+            default: false,
+        },
+        authMasked: {
             type: Boolean,
             default: false,
         },

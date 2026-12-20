@@ -7,6 +7,7 @@
             :reply="reply"
             :power="power"
             :support-video="supportVideo"
+            :auth-masked="authMasked"
             @deleteReply="deleteReply"
             @addReply="addReply"
             @setLikeComment="setLikeComment"
@@ -61,6 +62,10 @@ export default {
             }),
         },
         supportVideo: {
+            type: Boolean,
+            default: false,
+        },
+        authMasked: {
             type: Boolean,
             default: false,
         },
