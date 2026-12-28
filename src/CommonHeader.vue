@@ -76,6 +76,7 @@ import nav from "./header/nav.vue";
 import user from "./header/user.vue";
 import box from "./header/box.vue";
 import box2 from "./header/box2.vue";
+import { registerHomeScreen } from "./header/home-screen";
 
 // 移动端适配
 const KW = "jx3boxApp";
@@ -458,6 +459,9 @@ export default {
         },
     },
     created: function () {
+        if ((this.isMobile || window.matchMedia("(pointer: coarse)").matches) && !this.isApp && !isMiniProgram()) {
+            registerHomeScreen();
+        }
         this.init();
         installClientStatReporting();
         if (this.trafficEnabled) {
